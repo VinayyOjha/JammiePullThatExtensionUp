@@ -20,7 +20,6 @@ A complete, production-ready Chrome extension that shows guest information when 
 
 ### Step 1: Install Build Tools
 ```bash
-cd /vercel/share/v0-project
 pnpm install
 pnpm add -D webpack webpack-cli ts-loader copy-webpack-plugin
 ```
