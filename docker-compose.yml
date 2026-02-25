@@ -1,0 +1,29 @@
+version: '3.9'
+
+services:
+  extension:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jre-extension
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+      - /app/dist
+    environment:
+      - NODE_ENV=development
+    command: pnpm dev
+    restart: unless-stopped
+
+  # Alternative: Build-only service (for production builds)
+  # extension-builder:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.prod
+  #   container_name: jre-extension-builder
+  #   volumes:
+  #     - ./dist:/app/dist:ro
+  #   command: pnpm run build:ext

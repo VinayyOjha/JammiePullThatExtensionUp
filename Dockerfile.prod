@@ -1,0 +1,35 @@
+# Build stage
+FROM node:20-alpine as builder
+
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY package.json pnpm-lock.yaml* ./
+
+RUN pnpm install
+
+COPY . .
+
+RUN pnpm add -D webpack webpack-cli ts-loader copy-webpack-plugin
+
+RUN pnpm run build:ext
+
+# Final stage - minimal image with just the built extension
+FROM node:20-alpine as final
+
+WORKDIR /app
+
+# Copy only the built dist folder
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/public ./public
+
+# Create a simple metadata file
+RUN echo '{"buildDate": "'$(date -u +'%Y-%m-%dT%H:%M:%SZ')'", "version": "1.0.0"}' > ./BUILD_INFO.json
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD test -d /app/dist && echo "OK" || exit 1
+
+# Output message when container starts
+CMD ["echo", "Extension built successfully. Available in /app/dist folder. Mount this folder in Chrome with 'Load unpacked' at chrome://extensions"]

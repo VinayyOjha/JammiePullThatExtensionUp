@@ -1,0 +1,186 @@
+================================================================================
+JRE GUEST PREVIEW EXTENSION - BUILD INSTRUCTIONS
+================================================================================
+
+STEP 1: INSTALL DEPENDENCIES
+================================================================================
+Run this command in the project directory:
+
+  pnpm install
+  pnpm add -D webpack webpack-cli ts-loader copy-webpack-plugin
+
+Expected output: Dependencies installed successfully
+
+
+STEP 2: BUILD THE EXTENSION
+================================================================================
+Option A - Production Build (optimized, minified):
+  pnpm run build:ext
+
+Option B - Development Build (faster, unminified):
+  pnpm run build:ext:dev
+
+Option C - Watch Mode (auto-rebuild on file changes):
+  pnpm run build:ext:watch
+
+Expected output:
+  - Creates "dist/" folder with compiled extension
+  - Shows: "asset content-script.js X bytes"
+  - Shows: "asset manifest.json X bytes"
+  - Success message when complete
+
+
+STEP 3: LOAD EXTENSION INTO CHROME
+================================================================================
+1. Open Google Chrome
+2. Go to: chrome://extensions/
+3. Look for toggle in top-right corner and turn ON "Developer mode"
+4. Click button: "Load unpacked"
+5. Select the "dist" folder from this project
+6. Extension now active!
+
+You should see "JRE Guest Preview" in your extensions list with status "Enabled"
+
+
+STEP 4: TEST THE EXTENSION
+================================================================================
+1. Go to: https://www.youtube.com/@joerogan
+2. Scroll down to see video thumbnails
+3. Hover your mouse over ANY video thumbnail
+4. Within 100-500ms, a tooltip should appear ABOVE the video showing:
+   - Guest name (bold text)
+   - Bio/description (gray text)
+   - Achievements (3 bullet points if available)
+   - Trending status badge (red/orange/gray with views/hour)
+
+Example tooltip content:
+  "Joe Rogan Experience #XXXX - Guest Name"
+  "Bio text here describing the guest..."
+  • Achievement 1
+  • Achievement 2
+  • Achievement 3
+  🔥 VIRAL (847K/hr)
+
+
+TROUBLESHOOTING
+================================================================================
+
+Issue: "Tooltip doesn't appear"
+  → Make sure you're hovering directly over the video thumbnail
+  → Check DevTools console (F12) for error messages
+  → Try refreshing the extension: chrome://extensions → click refresh icon
+  → Make sure you're on the @joerogan channel
+
+Issue: "Guest data shows 'Loading...' then disappears"
+  → Wikipedia API might be temporarily unavailable
+  → Try with a different video
+  → Check network tab in DevTools
+
+Issue: "Build command fails"
+  → Make sure you installed webpack tools: pnpm add -D webpack webpack-cli ts-loader copy-webpack-plugin
+  → Try deleting node_modules and reinstalling: rm -rf node_modules && pnpm install
+
+Issue: "Extension won't load in chrome://extensions"
+  → Make sure Developer mode is ON (toggle in top-right)
+  → Make sure you selected the "dist" folder (not the project root)
+  → Try clicking the refresh icon next to the extension
+
+
+FILE STRUCTURE AFTER BUILD
+================================================================================
+After running "pnpm run build:ext", you'll have:
+
+dist/
+├── content-script.js           ← Compiled content script
+├── manifest.json               ← Extension configuration
+└── content-script.css         ← Tooltip styles
+
+(Plus icons and other compiled assets)
+
+
+DEVELOPMENT WORKFLOW
+================================================================================
+After initial build, to make changes:
+
+1. Edit files in the src/ folder
+2. Run: pnpm run build:ext:dev
+3. Go to chrome://extensions
+4. Click the refresh icon next to "JRE Guest Preview"
+5. Go back to YouTube and test your changes
+
+Or use watch mode for automatic rebuilding:
+  pnpm run build:ext:watch
+  (Then just refresh the extension in Chrome after each edit)
+
+
+WHAT EACH BUILD SCRIPT DOES
+================================================================================
+pnpm run build:ext         → Production build (minified, optimized)
+pnpm run build:ext:dev     → Development build (unminified, faster)
+pnpm run build:ext:watch   → Watch mode (rebuilds automatically)
+
+For most development: use "build:ext:dev"
+For testing/distribution: use "build:ext"
+
+
+EXAMPLE SESSION
+================================================================================
+$ cd /vercel/share/v0-project
+$ pnpm install
+Installing dependencies... ✓
+
+$ pnpm add -D webpack webpack-cli ts-loader copy-webpack-plugin
+Adding build tools... ✓
+
+$ pnpm run build:ext
+Compiling TypeScript...
+Bundling with Webpack...
+✓ Build successful!
+Output: dist/
+
+$ # Now go to chrome://extensions
+$ # Load unpacked → select dist/ folder
+$ # Go to YouTube @joerogan
+$ # Hover over a video
+$ # See tooltip appear! ✓
+
+
+NEXT STEPS AFTER SETUP
+================================================================================
+1. Test with different videos to see variations
+2. Check guest data loads correctly (Wikipedia or description parsing)
+3. Verify trending badges show the right colors
+4. Customize colors/styling if desired
+5. Share with other JRE fans!
+
+See IMPLEMENTATION_GUIDE.md for customization options.
+
+
+FAQ
+================================================================================
+Q: Do I need API keys?
+A: No! The extension uses public Wikipedia API (no key needed) and reads
+   video descriptions already on the page.
+
+Q: Is my data private?
+A: Yes! Everything happens locally. Guest data is cached in your browser's
+   localStorage. No data is sent anywhere except Wikipedia API calls.
+
+Q: Can I use this on other YouTube channels?
+A: Yes! Edit public/manifest.json line 18 to change the channel URL.
+
+Q: How often does the cache expire?
+A: Every 24 hours. Old cached data is automatically deleted.
+
+Q: Will this slow down YouTube?
+A: No! The extension runs in a separate React root with zero impact on
+   YouTube's performance. Hover detection is optimized.
+
+================================================================================
+That's it! Your extension is ready to use.
+
+Start with: pnpm install && pnpm run build:ext
+Then load in Chrome from: chrome://extensions/
+
+Enjoy using the JRE Guest Preview Extension!
+================================================================================
